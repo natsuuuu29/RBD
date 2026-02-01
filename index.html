@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Rice Blast Disease Detection System for early detection and crop health monitoring." />
+  <title>Rice Blast Disease Detection System</title>
+
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <a class="skip-link" href="#mainContent">Skip to main content</a>
+
+  <div class="top-banner hidden" id="topBanner" role="status" aria-live="polite">
+    <span id="topBannerText">Connecting to server…</span>
+    <button type="button" class="banner-close" id="closeBannerBtn" aria-label="Close notification">
+      <i class="fas fa-times"></i>
+    </button>
+  </div>
+
+  <header>
+    <div class="container">
+      <div class="header-content">
+        <h1>
+          <i class="fas fa-leaf" aria-hidden="true"></i>
+          <span>Rice Blast Disease Detection</span>
+        </h1>
+        <div class="subtitle">Early Detection</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" id="mainContent">
+    <div class="main-content">
+
+      <!-- LEFT COLUMN -->
+      <section class="left-column" aria-label="Upload and Results">
+
+        <!-- Upload Card -->
+        <div class="card upload-card" aria-label="Image Upload & Analysis">
+          <h2 class="card-title">
+            <i class="fas fa-cloud-upload-alt" aria-hidden="true"></i>
+            Image Upload & Analysis
+          </h2>
+
+          <div
+            class="upload-area"
+            id="uploadArea"
+            tabindex="0"
+            role="button"
+            aria-label="Upload image by dragging or browsing"
+            aria-describedby="uploadHint"
+          >
+            <div class="upload-icon">
+              <i class="fas fa-cloud-upload-alt" aria-hidden="true"></i>
+            </div>
+            <h3>Drag & Drop Your Image Here</h3>
+            <p>Supported: JPG, PNG, WEBP, BMP • Max 10MB</p>
+
+            <div class="upload-actions">
+              <button class="browse-btn" id="browseBtn" type="button">
+                <i class="fas fa-folder-open" aria-hidden="true"></i>
+                Browse Files
+              </button>
+
+              <!-- ✅ NEW: Camera Button -->
+              <button class="browse-btn secondary" id="cameraBtn" type="button">
+                <i class="fas fa-camera" aria-hidden="true"></i>
+                Camera
+              </button>
+
+              <!-- Existing file input -->
+              <input type="file" id="fileInput" accept="image/*" hidden />
+
+              <!-- ✅ NEW: Camera capture input -->
+              <input
+                type="file"
+                id="cameraInput"
+                accept="image/*"
+                capture="environment"
+                hidden
+              />
+            </div>
+
+            <div class="file-info" id="fileInfo" aria-live="polite"></div>
+
+            <div class="upload-hint" id="uploadHint">
+              <small><i class="fas fa-info-circle"></i> Tip: Use clear, well-lit leaf photos. Focus on lesions.</small>
+            </div>
+          </div>
+
+          <div class="tip" role="note">
+            <i class="fas fa-lightbulb" aria-hidden="true"></i>
+            <div>
+              <strong>Pro Tip:</strong> Include leaf edges and surface lesions for better accuracy.
+              <small>For field images, ensure proper focus on affected areas.</small>
+            </div>
+          </div>
+
+          <div class="section-title">
+            <i class="fas fa-images" aria-hidden="true"></i>
+            Sample Images for Testing
+          </div>
+
+          <div class="image-preview-container" aria-label="Sample images">
+            <button class="preview-item" data-type="healthy" type="button" aria-label="Load healthy leaf sample">
+              <div class="preview-img-container">
+                <img src="images/IMG_8201.jpg" alt="Healthy Rice Leaf sample" class="preview-img" loading="lazy" />
+                <div class="preview-overlay">
+                  <i class="fas fa-search" aria-hidden="true"></i>
+                </div>
+              </div>
+              <div class="preview-label healthy">
+                <i class="fas fa-check-circle" aria-hidden="true"></i> Healthy Leaf
+              </div>
+            </button>
+
+            <button class="preview-item" data-type="rice blast" type="button" aria-label="Load rice blast sample">
+              <div class="preview-img-container">
+                <img src="images/IMG_3791.JPG" alt="Rice Blast infected leaf sample" class="preview-img" loading="lazy" />
+                <div class="preview-overlay">
+                  <i class="fas fa-search" aria-hidden="true"></i>
+                </div>
+              </div>
+              <div class="preview-label riceBlast">
+                <i class="fas fa-skull-crossbones" aria-hidden="true"></i> Rice Blast Disease
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Results Card -->
+        <div class="card results-card" aria-label="Analysis Results">
+          <h2 class="card-title">
+            <i class="fas fa-chart-line" aria-hidden="true"></i>
+            Analysis Results
+          </h2>
+
+          <div class="image-preview-container" id="imagePreview" aria-label="Selected image preview">
+            <div class="no-image">
+              <div class="no-image-icon">
+                <i class="fas fa-leaf" aria-hidden="true"></i>
+              </div>
+              <h4>No Image Selected</h4>
+              <p>Upload an image or choose a sample to start analysis.</p>
+            </div>
+          </div>
+
+          <div class="action-buttons" aria-label="Actions">
+            <button class="action-btn analyze-btn" id="analyzeBtn" type="button" disabled>
+              <span class="btn-icon"><i class="fas fa-microscope" aria-hidden="true"></i></span>
+              <span class="btn-text">Analyze for Rice Blast</span>
+              <span class="loading-spinner" id="analyzeSpinner" style="display:none;" aria-hidden="true"></span>
+            </button>
+
+            <button class="action-btn enhance-btn" id="enhanceBtn" type="button" disabled>
+              <i class="fas fa-magic" aria-hidden="true"></i> Enhance
+            </button>
+
+            <button class="action-btn clear-btn" id="clearBtn" type="button">
+              <i class="fas fa-trash-alt" aria-hidden="true"></i> Clear
+            </button>
+          </div>
+
+          <div class="analysis-progress" id="analysisProgress" aria-live="polite">
+            <h3><i class="fas fa-cogs" aria-hidden="true"></i> Analyzing…</h3>
+            <p class="progress-description">Extracting features and running the detection model.</p>
+
+            <div class="progress-steps">
+              <div class="step active" id="step1">
+                <div class="step-icon"><i class="fas fa-search" aria-hidden="true"></i></div>
+                <div class="step-content">
+                  <div class="step-label">Feature Extraction</div>
+                  <div class="step-desc">Identifying visible patterns</div>
+                </div>
+              </div>
+
+              <div class="step" id="step2">
+                <div class="step-icon"><i class="fas fa-brain" aria-hidden="true"></i></div>
+                <div class="step-content">
+                  <div class="step-label">Pattern Recognition</div>
+                  <div class="step-desc">Model inference in progress</div>
+                </div>
+              </div>
+
+              <div class="step" id="step3">
+                <div class="step-icon"><i class="fas fa-diagnoses" aria-hidden="true"></i></div>
+                <div class="step-content">
+                  <div class="step-label">Final Assessment</div>
+                  <div class="step-desc">Generating recommendations</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="progress-bar" aria-label="Progress bar">
+              <div class="progress-fill" id="progressFill"></div>
+            </div>
+          </div>
+
+          <div class="results-content" id="resultsContent">
+            <div class="results-header">
+              <div class="disease-status">
+                <div class="disease-name" id="diseaseName">—</div>
+                <div class="disease-severity" id="diseaseSeverity">—</div>
+              </div>
+
+              <div class="confidence-meter">
+                <div class="confidence-label">Confidence Score</div>
+                <div class="confidence-value" id="confidenceValue">
+                  <span class="value">0%</span>
+                  <div class="confidence-bar">
+                    <div class="confidence-fill" id="confidenceFill" style="width: 0%"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="symptoms-section">
+              <h4><i class="fas fa-stethoscope" aria-hidden="true"></i> Key Symptoms Detected</h4>
+              <div class="key-symptoms" id="keySymptoms"></div>
+            </div>
+
+            <div class="recommendations-section">
+              <h4><i class="fas fa-clipboard-check" aria-hidden="true"></i> Recommendations</h4>
+              <div class="recommendations-list" id="recommendationsList"></div>
+            </div>
+
+            <div id="resultDetails"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN -->
+      <aside class="right-column" aria-label="Information and History">
+
+        <!-- Disease Info -->
+        <div class="card disease-info">
+          <h2 class="card-title">
+            <i class="fas fa-info-circle" aria-hidden="true"></i>
+            Disease Information
+          </h2>
+
+          <div class="disease-overview">
+            <h3><i class="fas fa-seedling" aria-hidden="true"></i> Rice Blast Overview</h3>
+            <div class="overview-content">
+              <p>
+                Rice blast is a highly destructive fungal disease caused by
+                <em>Magnaporthe oryzae</em>. It can spread quickly under warm, humid
+                conditions and may severely reduce yield if not managed early.
+              </p>
+
+              <div class="stats-grid">
+                <div class="stat-card">
+                  <div class="stat-value">30–50%</div>
+                  <div class="stat-label">Yield Loss</div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-value">3</div>
+                  <div class="stat-label">Municipalities Affected</div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-value">High</div>
+                  <div class="stat-label">Risk Potential</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="info-sections">
+            <div class="info-section conditions-section">
+              <h4><i class="fas fa-temperature-high" aria-hidden="true"></i> Favorable Conditions</h4>
+              <ul class="info-list">
+                <li><i class="fas fa-tint" aria-hidden="true"></i> High humidity (90–100%)</li>
+                <li><i class="fas fa-thermometer-half" aria-hidden="true"></i> Moderate temperatures (20–30°C)</li>
+                <li><i class="fas fa-cloud-rain" aria-hidden="true"></i> Prolonged leaf wetness (&gt;10 hours)</li>
+                <li><i class="fas fa-wind" aria-hidden="true"></i> Poor air circulation</li>
+                <li><i class="fas fa-flask" aria-hidden="true"></i> Excess nitrogen fertilization</li>
+              </ul>
+            </div>
+
+            <div class="info-section prevention-section">
+              <h4><i class="fas fa-shield-alt" aria-hidden="true"></i> Prevention & Control</h4>
+              <ul class="info-list">
+                <li><i class="fas fa-dna" aria-hidden="true"></i> Use resistant varieties (IR64, Swarna)</li>
+                <li><i class="fas fa-syringe" aria-hidden="true"></i> Fungicide application (at first sign)</li>
+                <li><i class="fas fa-tint-slash" aria-hidden="true"></i> Proper water management</li>
+                <li><i class="fas fa-balance-scale" aria-hidden="true"></i> Balanced fertilization</li>
+                <li><i class="fas fa-crop" aria-hidden="true"></i> Crop rotation practices</li>
+                <li><i class="fas fa-trash" aria-hidden="true"></i> Remove infected plant debris</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="disease-timeline">
+            <h4><i class="fas fa-history" aria-hidden="true"></i> Disease Progression</h4>
+            <div class="timeline">
+              <div class="timeline-stage">
+                <div class="stage-dot early"></div>
+                <div class="stage-label">Early (1–3 days)</div>
+                <div class="stage-desc">Small gray-green lesions</div>
+              </div>
+              <div class="timeline-stage">
+                <div class="stage-dot mid"></div>
+                <div class="stage-label">Mid (4–7 days)</div>
+                <div class="stage-desc">Diamond-shaped lesions</div>
+              </div>
+              <div class="timeline-stage">
+                <div class="stage-dot late"></div>
+                <div class="stage-label">Late (7+ days)</div>
+                <div class="stage-desc">Lesion coalescence</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Detection History -->
+        <div class="card history-card">
+          <h2 class="card-title">
+            <i class="fas fa-history" aria-hidden="true"></i>
+            Detection History
+          </h2>
+
+          <div class="history-toolbar" aria-label="History tools">
+            <div class="history-searchbox">
+              <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+              <input type="search" id="historySearch" placeholder="Search history..." aria-label="Search history">
+              <button class="history-clear-search" id="clearHistorySearch" type="button" aria-label="Clear search">
+                <i class="fas fa-xmark"></i>
+              </button>
+            </div>
+
+            <div class="history-controls">
+              <select id="historyFilter" aria-label="Filter history">
+                <option value="all">All</option>
+                <option value="healthy">Healthy</option>
+                <option value="rice blast">Rice Blast</option>
+              </select>
+
+              <select id="historySort" aria-label="Sort history">
+                <option value="newest" selected>Newest</option>
+                <option value="oldest">Oldest</option>
+                <option value="confidenceHigh">Confidence High</option>
+                <option value="confidenceLow">Confidence Low</option>
+              </select>
+
+              <select id="historyPageSize" aria-label="Items per page">
+                <option value="5">5 / page</option>
+                <option value="10" selected>10 / page</option>
+                <option value="20">20 / page</option>
+              </select>
+            </div>
+
+            <div class="history-actions-row">
+              <button class="btn-secondary small" id="historyExportBtn" type="button">
+                <i class="fas fa-file-export"></i> Export
+              </button>
+              <button class="btn-secondary small" id="historyCompareBtn" type="button">
+                <i class="fas fa-exchange-alt"></i> Compare (2)
+              </button>
+              <button class="btn-secondary small danger" id="historyClearAllBtn" type="button">
+                <i class="fas fa-trash"></i> Clear All
+              </button>
+            </div>
+          </div>
+
+          <div class="stats-overview">
+            <div class="stat-item">
+              <div class="stat-icon healthy"><i class="fas fa-check-circle" aria-hidden="true"></i></div>
+              <div class="stat-content">
+                <div class="stat-value" id="healthyCount">0</div>
+                <div class="stat-label">Healthy</div>
+              </div>
+            </div>
+
+            <div class="stat-item">
+              <div class="stat-icon infected"><i class="fas fa-virus" aria-hidden="true"></i></div>
+              <div class="stat-content">
+                <div class="stat-value" id="infectedCount">0</div>
+                <div class="stat-label">Rice Blast</div>
+              </div>
+            </div>
+
+            <div class="stat-item">
+              <div class="stat-icon accuracy"><i class="fas fa-bullseye" aria-hidden="true"></i></div>
+              <div class="stat-content">
+                <div class="stat-value" id="avgConfidence">0%</div>
+                <div class="stat-label">Avg. Confidence</div>
+              </div>
+            </div>
+
+            <div class="stat-item">
+              <div class="stat-icon total"><i class="fas fa-chart-bar" aria-hidden="true"></i></div>
+              <div class="stat-content">
+                <div class="stat-value" id="totalDetections">0</div>
+                <div class="stat-label">Total Scans</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="chart-section">
+            <h4><i class="fas fa-chart-pie" aria-hidden="true"></i> Detection Distribution</h4>
+            <div class="chart-container">
+              <div class="chart" id="chart"><!-- injected by JS --></div>
+            </div>
+          </div>
+
+          <div class="recent-scans">
+            <h4><i class="fas fa-clock" aria-hidden="true"></i> Recent Scans</h4>
+
+            <div class="history-empty" id="historyEmpty" style="display:none;">
+              <i class="fas fa-leaf"></i>
+              <p>No scans yet. Run analysis to generate history.</p>
+            </div>
+
+            <div class="scans-list" id="recentScans" aria-live="polite"></div>
+
+            <div class="history-pagination" id="historyPagination" style="display:none;">
+              <button class="btn-secondary small" id="prevHistoryPage" type="button">
+                <i class="fas fa-chevron-left"></i> Prev
+              </button>
+              <div class="history-pageinfo" id="historyPageInfo">Page 1 of 1</div>
+              <button class="btn-secondary small" id="nextHistoryPage" type="button">
+                Next <i class="fas fa-chevron-right"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="card quick-actions">
+          <h2 class="card-title">
+            <i class="fas fa-bolt" aria-hidden="true"></i>
+            Quick Actions
+          </h2>
+
+          <div class="actions-grid">
+            <button class="quick-btn export-btn" id="qaExportBtn" type="button">
+              <i class="fas fa-file-export" aria-hidden="true"></i>
+              <span class="qa-title">Export Report</span>
+              <span class="qa-desc">Download analysis as JSON</span>
+            </button>
+
+            <button class="quick-btn save-btn" id="qaSaveBtn" type="button">
+              <i class="fas fa-save" aria-hidden="true"></i>
+              <span class="qa-title">Save Analysis</span>
+              <span class="qa-desc">Store result locally</span>
+            </button>
+
+            <button class="quick-btn compare-btn" id="qaCompareBtn" type="button">
+              <i class="fas fa-exchange-alt" aria-hidden="true"></i>
+              <span class="qa-title">Compare Images</span>
+              <span class="qa-desc">Side-by-side viewer</span>
+            </button>
+
+            <button class="quick-btn help-btn" id="qaHelpBtn" type="button">
+              <i class="fas fa-question-circle" aria-hidden="true"></i>
+              <span class="qa-title">Help Guide</span>
+              <span class="qa-desc">Tips & instructions</span>
+            </button>
+          </div>
+        </div>
+
+      </aside>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-content">
+        <div class="footer-logo">
+          <i class="fas fa-leaf" aria-hidden="true"></i>
+          <span>Rice leaf</span>
+        </div>
+
+        <div class="footer-info">
+          <p>Copyright © 2025 All Rights Reserved</p>
+          <p class="footer-sub">Rice Blast Disease Detection System</p>
+        </div>
+
+        <div class="footer-links" aria-label="Footer links">
+          <a href="#" aria-label="GitHub"><i class="fab fa-github"></i></a>
+          <a href="#" aria-label="Documentation"><i class="fas fa-book"></i></a>
+          <a href="#" aria-label="Contact"><i class="fas fa-envelope"></i></a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <div id="modalRoot"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
